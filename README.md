@@ -67,3 +67,7 @@ By default, the script looks for the training data in `./dataset/Train`. You can
 ```bash
 pip install -r requirements.txt
 ```
+
+## Results
+<img width="467" height="436" alt="result2" src="https://github.com/user-attachments/assets/70419853-ee5c-4d16-b4e1-329c60108184" />
+<img width="437" height="436" alt="result1" src="https://github.com/user-attachments/assets/720255be-8a5e-4ab1-990b-28a36540d219" />
