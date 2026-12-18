@@ -9,7 +9,6 @@ import matplotlib.pyplot as plt
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-# قراءة مسار الداتاسيت من متغير البيئة أو استخدام المجلد الافتراضي ./dataset
 BASE_DIR = os.getenv("BASE_DIR", "./dataset")
 
 with open("classes.json") as f:
