@@ -71,3 +71,10 @@ pip install -r requirements.txt
 ## Results
 <img width="467" height="436" alt="result2" src="https://github.com/user-attachments/assets/70419853-ee5c-4d16-b4e1-329c60108184" />
 <img width="437" height="436" alt="result1" src="https://github.com/user-attachments/assets/720255be-8a5e-4ab1-990b-28a36540d219" />
+
+
+
+## Colab
+you can try instantly with no need to download anything from this colab notebook!
+https://colab.research.google.com/drive/1bvioW9DBHxudKVDzYRgOt7TGR-1A6hlh?usp=sharing
+
