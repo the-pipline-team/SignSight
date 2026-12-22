@@ -7,7 +7,7 @@ from pathlib import Path
 class Config:
     data_dir: Path = Path(os.getenv("DATA_DIR", "./dataset/Train"))
     base_dir: Path = Path(os.getenv("BASE_DIR", "./dataset"))
-    checkpoint_path: Path = Path(os.getenv("CHECKPOINT_PATH", "./checkpoints/best_traffic_sign_cnn.pth"))
+    checkpoint_path: Path = Path(os.getenv("CHECKPOINT_PATH", "./best_traffic_sign_cnn.pth"))
     classes_path: Path = Path(os.getenv("CLASSES_PATH", "./classes.json"))
     image_size: int = 64
     num_classes: int = 43
