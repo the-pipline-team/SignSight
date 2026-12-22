@@ -32,7 +32,6 @@ def main():
     print(f"Saved model checkpoint to: {CONFIG.checkpoint_path}")
     print(f"Saved class mapping to: {CONFIG.classes_path}")
 
-    # The held-out Test.csv split is evaluated only after training/selection.
     if test_loader is not None:
         print("Final held-out test evaluation:")
         evaluate_model(model, test_loader, device, class_names=class_names)
