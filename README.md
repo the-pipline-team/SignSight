@@ -46,6 +46,34 @@ dataset/
 
 The training directory must contain 43 class folders. The test loader is optional and is created when `BASE_DIR/Test.csv` exists. Set paths through environment variables or use `.env.example` as a reference. Python does not automatically load `.env`.
 
+
+## Run evaluation without training
+
+The repository already contains the trained checkpoint (`best_traffic_sign_cnn.pth`)
+and its class mapping (`classes.json`). To evaluate it on the official GTSRB
+test set, place the test files like this:
+
+```text
+dataset/
+├── Test.csv
+└── Test/
+    ├── 00000.png
+    ├── 00001.png
+    └── ...
+```
+
+The `Path` values in `Test.csv` must be relative to `dataset/`, such as
+`Test/00000.png`. Then run this command from the repository root:
+
+```bash
+python run_evaluation.py
+```
+
+This standalone command loads the existing checkpoint and class mapping. It
+does not retrain the model and does not require `dataset/Train`. The confusion
+matrix is saved to `results/confusion_matrix.png`. See
+[`dataset/README.md`](dataset/README.md) for the file placement guide.
+
 ## Training pipeline
 
 Run:
