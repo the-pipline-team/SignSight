@@ -27,7 +27,8 @@ def build_transforms(image_size: int = CONFIG.image_size):
 
 class TrafficSignTestDataset(Dataset):
     """GTSRB test split described by Test.csv."""
-    def __init__(self, csv_path, transform=None):
+    def __init__(self, csv_path, transform=None, class_to_idx=None):
+        self.class_to_idx = class_to_idx
         self.csv_path = Path(csv_path)
         if not self.csv_path.is_file():
             raise FileNotFoundError(f"Test CSV not found: {self.csv_path}")
@@ -48,7 +49,9 @@ class TrafficSignTestDataset(Dataset):
             image = image.convert("RGB")
             if self.transform:
                 image = self.transform(image)
-        return image, int(row["ClassId"])
+        class_id = str(int(row["ClassId"]))
+        label = self.class_to_idx[class_id] if self.class_to_idx is not None else int(class_id)
+        return image, label
 
 def build_dataloaders(data_dir=CONFIG.data_dir, base_dir=CONFIG.base_dir,
                       batch_size=CONFIG.batch_size, num_workers=CONFIG.num_workers,
@@ -74,6 +77,8 @@ def build_dataloaders(data_dir=CONFIG.data_dir, base_dir=CONFIG.base_dir,
     test_loader = None
     test_csv = Path(base_dir) / "Test.csv"
     if include_test and test_csv.is_file():
-        test_dataset = TrafficSignTestDataset(test_csv, evaluation_transform)
+        test_dataset = TrafficSignTestDataset(
+            test_csv, evaluation_transform, class_to_idx=train_dataset.class_to_idx
+        )
         test_loader = DataLoader(test_dataset, shuffle=False, **options)
     return train_loader, validation_loader, test_loader, train_dataset.classes
