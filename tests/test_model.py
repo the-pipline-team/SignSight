@@ -1,6 +1,10 @@
+import sys
 import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import torch
-from model import TrafficSignCNN
+from signsight.model import TrafficSignCNN
 
 class TrafficSignCNNTests(unittest.TestCase):
     def test_output_shape_for_batch(self):

@@ -6,7 +6,7 @@ from PIL import Image
 from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader, Dataset, Subset
 from torchvision import datasets, transforms
-from config import CONFIG
+from .config import CONFIG
 
 def build_transforms(image_size: int = CONFIG.image_size):
     train_transform = transforms.Compose([
@@ -77,8 +77,7 @@ def build_dataloaders(data_dir=CONFIG.data_dir, base_dir=CONFIG.base_dir,
     test_loader = None
     test_csv = Path(base_dir) / "Test.csv"
     if include_test and test_csv.is_file():
-        test_dataset = TrafficSignTestDataset(
-            test_csv, evaluation_transform, class_to_idx=train_dataset.class_to_idx
-        )
+        test_dataset = TrafficSignTestDataset(test_csv, evaluation_transform,
+                                              class_to_idx=train_dataset.class_to_idx)
         test_loader = DataLoader(test_dataset, shuffle=False, **options)
     return train_loader, validation_loader, test_loader, train_dataset.classes
