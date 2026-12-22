@@ -1,10 +1,10 @@
-"""Streamlit demo for traffic-sign image classification."""
+"""Streamlit interface for traffic-sign image classification."""
 import streamlit as st
 from PIL import Image
 from predict import SignPredictor
 
-st.set_page_config(page_title="SignSight", page_icon="🚦", layout="centered")
-st.title("🚦 SignSight")
+st.set_page_config(page_title="SignSight", layout="centered")
+st.title("SignSight")
 st.caption("German Traffic Sign Recognition using a PyTorch CNN")
 
 @st.cache_resource
