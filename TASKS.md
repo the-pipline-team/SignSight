@@ -215,7 +215,8 @@ The work is divided across six members. Each member owns a clear module, underst
 - Apply the same evaluation preprocessing used during training.
 - Accept a PIL image or image path and return the predicted class and confidence.
 - Maintain the optional helper for predictions from the GTSRB test CSV.
-- Build the Streamlit interface for image upload and prediction.
+- Build the HTML/CSS/JavaScript interface for image upload and prediction.
+- Connect the browser interface to the Python HTTP backend in `app.py`.
 - Handle missing checkpoints and invalid inputs with clear messages.
 
 ### What to study
@@ -227,7 +228,8 @@ The work is divided across six members. Each member owns a clear module, underst
 - Image handling with Pillow.
 - Why inference preprocessing must match evaluation preprocessing.
 - Mapping predicted indices back to class names.
-- Streamlit basics: `file_uploader`, `image`, `button`, `metric`, and `progress`.
+- HTML forms and file inputs, CSS layout and responsive styling, and JavaScript events.
+- Browser `fetch()` requests, JSON responses, and sending image files to a Python HTTP endpoint.
 - Caching a loaded model with `st.cache_resource`.
 - Exception handling and input validation.
 
@@ -242,7 +244,7 @@ The work is divided across six members. Each member owns a clear module, underst
 ### Deliverables
 - Reusable `SignPredictor` class.
 - Working prediction from an image.
-- Streamlit upload-and-predict interface.
+- HTML upload-and-predict interface connected to the Python backend.
 - Clear error handling when model files are missing.
 
 ---
@@ -268,7 +270,7 @@ All members must follow these rules so the modules work together:
 - Agree on function names, arguments, return values, and tensor shapes before changing interfaces.
 - Share a small test or example demonstrating that the module works.
 - The team leader reviews changes and integrates the modules through `main.py`.
-- After integration, run the model tests, a complete training run, final test evaluation, and the Streamlit app.
+- After integration, run the model tests, a complete training run, final test evaluation, and the HTML interface.
 - Every member should understand the complete pipeline, not only their own file.
 
 ## Final checklist
@@ -279,5 +281,5 @@ All members must follow these rules so the modules work together:
 - [ ] Best checkpoint is saved and can be loaded.
 - [ ] Test evaluation reports metrics and saves the confusion matrix.
 - [ ] A single image can be classified through `SignPredictor`.
-- [ ] Streamlit can upload and classify an image.
+- [ ] The HTML interface can upload and classify an image.
 - [ ] All six members can explain the pipeline and their assigned concepts.
