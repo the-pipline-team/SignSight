@@ -4,16 +4,16 @@ Copy the official GTSRB `Test.csv` file into this folder:
 
 ```text
 SignSight/
-├── best_traffic_sign_cnn.pth
-├── classes.json
-├── run_evaluation.py
-└── dataset/
-    ├── README.md
-    ├── Test.csv
-    └── Test/
-        ├── 00000.png
-        ├── 00001.png
-        └── ...
+├── dataset/
+│   ├── Test.csv
+│   └── Test/
+│       ├── 00000.png
+│       ├── 00001.png
+│       └── ...
+├── models/
+│   └── best_traffic_sign_cnn.pth
+└── assets/
+    └── classes.json
 ```
 
 The image paths in the `Path` column of `Test.csv` must be relative to this

@@ -11,7 +11,7 @@ from predict import SignPredictor
 HOST = "127.0.0.1"
 PORT = 8000
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-HTML_PATH = Path(__file__).with_name("index.html")
+HTML_PATH = Path(__file__).resolve().parent / "web" / "index.html"
 _predictor = None
 
 
