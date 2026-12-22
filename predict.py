@@ -1,82 +1,59 @@
+"""Reusable single-image and GTSRB CSV inference helpers."""
 import json
-import os
+from pathlib import Path
 import pandas as pd
 import torch
-import torch.nn as nn
-import torchvision.transforms as transforms
 from PIL import Image
 import matplotlib.pyplot as plt
+from config import CONFIG
+from data import build_transforms
+from model import TrafficSignCNN
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+class SignPredictor:
+    def __init__(self, checkpoint_path=CONFIG.checkpoint_path,
+                 classes_path=CONFIG.classes_path, device=None):
+        self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
+        checkpoint_path, classes_path = Path(checkpoint_path), Path(classes_path)
+        if not checkpoint_path.is_file():
+            raise FileNotFoundError(f"Model checkpoint not found: {checkpoint_path}")
+        if not classes_path.is_file():
+            raise FileNotFoundError(f"Class mapping not found: {classes_path}")
+        self.classes = json.loads(classes_path.read_text(encoding="utf-8"))
+        self.model = TrafficSignCNN(num_classes=len(self.classes)).to(self.device)
+        self.model.load_state_dict(torch.load(checkpoint_path, map_location=self.device, weights_only=True))
+        self.model.eval()
+        _, self.transform = build_transforms()
 
-BASE_DIR = os.getenv("BASE_DIR", "./dataset")
+    def predict(self, image: Image.Image):
+        tensor = self.transform(image.convert("RGB")).unsqueeze(0).to(self.device)
+        with torch.inference_mode():
+            probabilities = torch.softmax(self.model(tensor), dim=1)[0]
+            confidence, index = probabilities.max(dim=0)
+        class_index = index.item()
+        return {"class_index": class_index, "class_name": self.classes[class_index],
+                "confidence": confidence.item(), "probabilities": probabilities.cpu().tolist()}
 
-with open("classes.json") as f:
-    classes = json.load(f)
+    def predict_path(self, image_path):
+        with Image.open(image_path) as image:
+            return self.predict(image)
 
-
-class TrafficSignCNN(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.conv1 = nn.Conv2d(3, 32, 3, padding=1)
-        self.bn1 = nn.BatchNorm2d(32)
-        self.conv2 = nn.Conv2d(32, 64, 3, padding=1)
-        self.bn2 = nn.BatchNorm2d(64)
-        self.conv3 = nn.Conv2d(64, 128, 3, padding=1)
-        self.bn3 = nn.BatchNorm2d(128)
-
-        self.relu = nn.ReLU()
-        self.pool = nn.MaxPool2d(2, 2)
-        self.dropout = nn.Dropout(0.5)
-        self.flatten = nn.Flatten()
-
-        self.fc1 = nn.Linear(128 * 8 * 8, 256)
-        self.fc2 = nn.Linear(256, 43)
-
-    def forward(self, x):
-        x = self.pool(self.relu(self.bn1(self.conv1(x))))
-        x = self.pool(self.relu(self.bn2(self.conv2(x))))
-        x = self.pool(self.relu(self.bn3(self.conv3(x))))
-        x = self.flatten(x)
-        x = self.dropout(self.relu(self.fc1(x)))
-        return self.fc2(x)
-
-
-predictor_model = TrafficSignCNN().to(device)
-predictor_model.load_state_dict(torch.load("best_traffic_sign_cnn.pth", map_location=device))
-predictor_model.eval()
-
-predict_transform = transforms.Compose([
-    transforms.Resize((64, 64)),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5]),
-])
-
-test_df = pd.read_csv(os.path.join(BASE_DIR, "Test.csv"))
-
-
-def predict_from_test(index):
-    row = test_df.iloc[index]
-    img_path = os.path.join(BASE_DIR, row["Path"])
-    true_label = str(row["ClassId"])
-
-    img = Image.open(img_path).convert("RGB")
-    img_tensor = predict_transform(img).unsqueeze(0).to(device)
-
-    with torch.no_grad():
-        outputs = predictor_model(img_tensor)
-        probs = torch.softmax(outputs, dim=1)
-        conf, pred_idx = torch.max(probs, 1)
-
-    predicted_folder = classes[pred_idx.item()]
-
-    print(f"True Class: '{true_label}' | Predicted: '{predicted_folder}' | Conf: {conf.item() * 100:.2f}%")
-    plt.imshow(img)
-    plt.title(f"True: {true_label} | Pred: {predicted_folder}")
-    plt.axis("off")
-    plt.show()
-
+def predict_from_test(index, predictor=None, base_dir=CONFIG.base_dir, show=True):
+    predictor = predictor or SignPredictor()
+    frame = pd.read_csv(Path(base_dir) / "Test.csv")
+    row = frame.iloc[index]
+    image_path = Path(base_dir) / str(row["Path"])
+    with Image.open(image_path) as image:
+        result = predictor.predict(image)
+        print(f"True Class: {row['ClassId']} | Predicted: {result['class_name']} | Confidence: {result['confidence']:.2%}")
+        if show:
+            plt.imshow(image.convert("RGB"))
+            plt.title(f"True: {row['ClassId']} | Predicted: {result['class_name']}")
+            plt.axis("off")
+            plt.show()
+    return result
 
 if __name__ == "__main__":
-    for i in test_df.sample(5).index:
-        predict_from_test(i)
+    frame = pd.read_csv(Path(CONFIG.base_dir) / "Test.csv")
+    predictor = SignPredictor()
+    for index in frame.sample(min(5, len(frame))).index:
+        predict_from_test(index, predictor=predictor)
