@@ -1,30 +1,96 @@
-"""Streamlit interface for traffic-sign image classification."""
-import streamlit as st
-from PIL import Image
+"""HTTP backend for the SignSight web interface."""
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image, UnidentifiedImageError
+
 from predict import SignPredictor
 
-st.set_page_config(page_title="SignSight", layout="centered")
-st.title("SignSight")
-st.caption("German Traffic Sign Recognition using a PyTorch CNN")
+HOST = "127.0.0.1"
+PORT = 8000
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+HTML_PATH = Path(__file__).with_name("index.html")
+_predictor = None
 
-@st.cache_resource
-def load_predictor():
-    return SignPredictor()
 
-try:
-    predictor = load_predictor()
-except (FileNotFoundError, RuntimeError) as error:
-    st.error(f"Could not load the trained model: {error}")
-    st.info("Train the model first with python main.py and ensure the checkpoint and classes.json exist.")
-    st.stop()
+def get_predictor():
+    global _predictor
+    if _predictor is None:
+        _predictor = SignPredictor()
+    return _predictor
 
-uploaded_file = st.file_uploader("Upload a traffic-sign image", type=["png", "jpg", "jpeg", "webp"])
-if uploaded_file:
-    image = Image.open(uploaded_file).convert("RGB")
-    st.image(image, caption="Uploaded image", use_container_width=True)
-    if st.button("Classify image", type="primary"):
-        with st.spinner("Analyzing image..."):
-            result = predictor.predict(image)
-        st.success(f"Predicted class: {result['class_name']}")
-        st.metric("Confidence", f"{result['confidence']:.1%}")
-        st.progress(result["confidence"])
+
+class SignSightHandler(BaseHTTPRequestHandler):
+    def send_json(self, status, payload):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path not in ("/", "/index.html"):
+            self.send_error(404, "Not found")
+            return
+
+        try:
+            body = HTML_PATH.read_bytes()
+        except OSError:
+            self.send_error(500, "index.html could not be loaded")
+            return
+
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        if self.path != "/predict":
+            self.send_json(404, {"error": "Endpoint not found."})
+            return
+
+        content_length = int(self.headers.get("Content-Length", "0"))
+        if content_length <= 0 or content_length > MAX_UPLOAD_BYTES:
+            self.send_json(413, {"error": "Upload an image smaller than 10 MB."})
+            return
+
+        try:
+            image_data = self.rfile.read(content_length)
+            with Image.open(BytesIO(image_data)) as uploaded_image:
+                image = uploaded_image.convert("RGB")
+            result = get_predictor().predict(image)
+            self.send_json(200, {
+                "class_index": result["class_index"],
+                "class_name": result["class_name"],
+                "confidence": result["confidence"],
+            })
+        except (UnidentifiedImageError, OSError, ValueError):
+            self.send_json(400, {"error": "The uploaded file is not a valid image."})
+        except (FileNotFoundError, RuntimeError) as error:
+            self.send_json(503, {"error": f"Could not load the trained model: {error}"})
+        except Exception:
+            self.send_json(500, {"error": "Prediction failed. Check the server terminal for details."})
+
+    def log_message(self, format, *args):
+        print(f"[SignSight] {self.address_string()} - {format % args}")
+
+
+def main():
+    server = ThreadingHTTPServer((HOST, PORT), SignSightHandler)
+    print(f"SignSight is running at http://{HOST}:{PORT}")
+    print("Press Ctrl+C to stop the server.")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopping SignSight...")
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
