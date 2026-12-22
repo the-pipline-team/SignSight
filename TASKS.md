@@ -215,9 +215,12 @@ The work is divided across six members. Each member owns a clear module, underst
 - Apply the same evaluation preprocessing used during training.
 - Accept a PIL image or image path and return the predicted class and confidence.
 - Maintain the optional helper for predictions from the GTSRB test CSV.
-- Build the HTML/CSS/JavaScript interface for image upload and prediction.
-- Connect the browser interface to the Python HTTP backend in `app.py`.
-- Handle missing checkpoints and invalid inputs with clear messages.
+- Build the HTML/CSS/JavaScript interface in `index.html` for image upload, preview, prediction, and confidence display.
+- Implement the Python HTTP backend in `app.py` using `http.server` and `ThreadingHTTPServer`.
+- Serve `index.html` from the backend and expose a `POST /predict` endpoint for image classification.
+- Send the selected image from the browser to `/predict` with the JavaScript Fetch API and handle the JSON response.
+- Validate uploaded file types and sizes, and return useful HTTP error responses for invalid images or missing model files.
+- Keep the loaded `SignPredictor` instance reusable across requests instead of loading the checkpoint for every prediction.
 
 ### What to study
 - Difference between training and inference.
@@ -229,23 +232,28 @@ The work is divided across six members. Each member owns a clear module, underst
 - Why inference preprocessing must match evaluation preprocessing.
 - Mapping predicted indices back to class names.
 - HTML forms and file inputs, CSS layout and responsive styling, and JavaScript events.
-- Browser `fetch()` requests, JSON responses, and sending image files to a Python HTTP endpoint.
-- Caching a loaded model with `st.cache_resource`.
-- Exception handling and input validation.
+- Browser `fetch()` requests, HTTP methods and status codes, JSON responses, and sending image files in a request body.
+- Python `http.server`, `BaseHTTPRequestHandler`, `ThreadingHTTPServer`, request routing, and response headers.
+- Loading a model once and reusing a shared predictor instance in a long-running server.
+- Exception handling, file validation, upload-size limits, and user-facing error messages.
 
 ### Must be able to explain
-- What happens after a user uploads an image.
+- What happens from selecting an image in `index.html` until the prediction is displayed.
+- How JavaScript sends the image to the `POST /predict` endpoint and reads the JSON response.
+- How the Python backend validates and decodes the uploaded image before calling `SignPredictor`.
 - How the image is transformed before entering the model.
 - Why softmax is used to display class probabilities.
 - How the predicted index becomes a traffic-sign class name.
-- Why the model should be loaded once and reused instead of reloaded for every click.
+- Why the server keeps one loaded predictor instance and reuses it across requests.
+- How HTTP errors and invalid uploads are reported to the browser.
 - Why inference must not use random training augmentation.
 
 ### Deliverables
 - Reusable `SignPredictor` class.
 - Working prediction from an image.
-- HTML upload-and-predict interface connected to the Python backend.
-- Clear error handling when model files are missing.
+- `index.html` with responsive upload, image preview, classify, clear, and result states.
+- `app.py` serving the HTML page and handling `POST /predict` requests.
+- End-to-end browser-to-model prediction flow with clear error handling.
 
 ---
 
@@ -262,7 +270,9 @@ All members must follow these rules so the modules work together:
 7. The held-out test set is used for final evaluation, not checkpoint selection.
 8. The checkpoint path and dataset paths are controlled through `config.py`.
 9. Do not rename model layers or change tensor dimensions without coordinating with the inference owner and checking checkpoint compatibility.
-10. Each member should test their module independently before integration.
+10. The web interface sends images to the Python backend; model loading and inference remain in `SignPredictor`, not in browser JavaScript.
+11. The backend serves the interface and prediction endpoint from the same local origin, so no separate frontend server or CORS configuration is required for the default setup.
+12. Each member should test their module independently before integration.
 
 ## Suggested team workflow
 
@@ -270,7 +280,7 @@ All members must follow these rules so the modules work together:
 - Agree on function names, arguments, return values, and tensor shapes before changing interfaces.
 - Share a small test or example demonstrating that the module works.
 - The team leader reviews changes and integrates the modules through `main.py`.
-- After integration, run the model tests, a complete training run, final test evaluation, and the HTML interface.
+- After integration, run the model tests, a complete training run, final test evaluation, and the HTML interface using `python app.py`.
 - Every member should understand the complete pipeline, not only their own file.
 
 ## Final checklist
@@ -281,5 +291,7 @@ All members must follow these rules so the modules work together:
 - [ ] Best checkpoint is saved and can be loaded.
 - [ ] Test evaluation reports metrics and saves the confusion matrix.
 - [ ] A single image can be classified through `SignPredictor`.
-- [ ] The HTML interface can upload and classify an image.
+- [ ] `python app.py` starts the local HTTP server and serves `index.html`.
+- [ ] The HTML interface can upload an accepted image and display the predicted class and confidence.
+- [ ] Invalid uploads and missing model files produce clear error messages.
 - [ ] All six members can explain the pipeline and their assigned concepts.
