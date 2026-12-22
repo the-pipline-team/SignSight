@@ -13,7 +13,8 @@ SignSight is a PyTorch-based Convolutional Neural Network (CNN) project for Germ
 | `trainer.py` | Training loop, optimizer, scheduler, best-checkpoint saving, and early stopping. |
 | `evaluation.py` | Accuracy, classification report, and confusion-matrix export. |
 | `predict.py` | Reusable single-image prediction and optional GTSRB CSV helper. |
-| `app.py` | Streamlit image-upload interface. |
+| `app.py` | Python HTTP backend for the HTML image-classification interface. |
+| `index.html` | Browser interface for uploading and classifying traffic-sign images. |
 | `TASKS.md` | Six-member task distribution and study guide. |
 | `tests/` | Lightweight model shape tests. |
 
@@ -23,7 +24,7 @@ Use Python 3.10+ in a virtual environment, then install dependencies:
 
 ```bash
 python -m venv .venv
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
@@ -78,9 +79,21 @@ The test split is not used for checkpoint selection. Test labels are mapped thro
 | `EPOCHS` | `30` |
 | `LEARNING_RATE` | `0.001` |
 
-## Image prediction
+## Web interface
 
-Predict an uploaded or local image from Python:
+Train the model first so that the checkpoint and `classes.json` are available, then start the local web server:
+
+```bash
+python app.py
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser. Choose a PNG, JPG, or WEBP image and select **Classify Image**. The HTML page sends the image to the Python backend, which uses the shared `SignPredictor` to return the predicted class and confidence.
+
+The server uses Python's standard-library HTTP server, so Streamlit is not required.
+
+## Python image prediction
+
+Predict an uploaded or local image directly from Python:
 
 ```python
 from predict import SignPredictor
@@ -89,14 +102,6 @@ predictor = SignPredictor()
 result = predictor.predict_path("sample_sign.png")
 print(result["class_name"], result["confidence"])
 ```
-
-Launch the Streamlit interface:
-
-```bash
-streamlit run app.py
-```
-
-The app expects a trained checkpoint and `classes.json` to be present.
 
 ## Tests
 
