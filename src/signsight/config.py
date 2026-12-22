@@ -3,13 +3,11 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 def project_path(environment_variable: str, default_path: str) -> Path:
     path = Path(os.getenv(environment_variable, default_path))
     return path if path.is_absolute() else PROJECT_ROOT / path
-
 
 @dataclass(frozen=True)
 class Config:
@@ -27,6 +25,5 @@ class Config:
     validation_size: float = 0.2
     random_state: int = 42
     early_stopping_patience: int = 5
-
 
 CONFIG = Config()

@@ -5,13 +5,12 @@ import pandas as pd
 import torch
 from PIL import Image
 import matplotlib.pyplot as plt
-from config import CONFIG
-from data import build_transforms
-from model import TrafficSignCNN
+from .config import CONFIG
+from .data import build_transforms
+from .model import TrafficSignCNN
 
 class SignPredictor:
-    def __init__(self, checkpoint_path=CONFIG.checkpoint_path,
-                 classes_path=CONFIG.classes_path, device=None):
+    def __init__(self, checkpoint_path=CONFIG.checkpoint_path, classes_path=CONFIG.classes_path, device=None):
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
         checkpoint_path, classes_path = Path(checkpoint_path), Path(classes_path)
         if not checkpoint_path.is_file():
@@ -51,9 +50,3 @@ def predict_from_test(index, predictor=None, base_dir=CONFIG.base_dir, show=True
             plt.axis("off")
             plt.show()
     return result
-
-if __name__ == "__main__":
-    frame = pd.read_csv(Path(CONFIG.base_dir) / "Test.csv")
-    predictor = SignPredictor()
-    for index in frame.sample(min(5, len(frame))).index:
-        predict_from_test(index, predictor=predictor)
