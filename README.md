@@ -14,6 +14,7 @@ SignSight is a PyTorch-based Convolutional Neural Network (CNN) project for Germ
 | `evaluation.py` | Accuracy, classification report, and confusion-matrix export. |
 | `predict.py` | Reusable single-image prediction and optional GTSRB CSV helper. |
 | `app.py` | Streamlit image-upload interface. |
+| `TASKS.md` | Six-member task distribution and study guide. |
 | `tests/` | Lightweight model shape tests. |
 
 ## Setup
@@ -22,11 +23,8 @@ Use Python 3.10+ in a virtual environment, then install dependencies:
 
 ```bash
 python -m venv .venv
-# Windows PowerShell
 .venv\Scripts\Activate.ps1
-# Linux/macOS
 source .venv/bin/activate
-
 pip install -r requirements.txt
 ```
 
@@ -45,23 +43,7 @@ dataset/
 └── Test.csv
 ```
 
-The training directory must contain 43 class folders. The test loader is optional and is created when `BASE_DIR/Test.csv` exists. Set paths through environment variables or copy `.env.example` as a reference; Python does not automatically load `.env`.
-
-Examples:
-
-```bash
-# Linux/macOS
-export DATA_DIR=/path/to/Train
-export BASE_DIR=/path/to/dataset
-python main.py
-```
-
-```powershell
-# Windows PowerShell
-$env:DATA_DIR = "D:\\datasets\\GTSRB\\Train"
-$env:BASE_DIR = "D:\\datasets\\GTSRB"
-python main.py
-```
+The training directory must contain 43 class folders. The test loader is optional and is created when `BASE_DIR/Test.csv` exists. Set paths through environment variables or use `.env.example` as a reference. Python does not automatically load `.env`.
 
 ## Training pipeline
 
@@ -73,7 +55,7 @@ python main.py
 
 The pipeline:
 1. Creates training and validation datasets with matching class-index mappings.
-2. Uses a stratified 80/20 split (`random_state=42`) for the training folder.
+2. Uses a stratified 80/20 split with `random_state=42` for the training folder.
 3. Applies augmentation only to training samples.
 4. Trains the CNN with Cross Entropy loss and Adam.
 5. Uses ReduceLROnPlateau and early stopping based on validation loss.
@@ -83,7 +65,7 @@ The pipeline:
 
 The test split is not used for checkpoint selection. Test labels are mapped through ImageFolder's class mapping so numeric GTSRB IDs match the model's alphabetical folder indices.
 
-### Configuration
+## Configuration
 
 | Variable | Default |
 | --- | --- |
@@ -98,7 +80,7 @@ The test split is not used for checkpoint selection. Test labels are mapped thro
 
 ## Image prediction
 
-Predict an uploaded/local image from Python:
+Predict an uploaded or local image from Python:
 
 ```python
 from predict import SignPredictor
@@ -124,8 +106,4 @@ Run the model shape tests:
 python -m unittest discover -s tests -v
 ```
 
-## Notes
-
-- The shared model definition keeps training and inference architectures in sync and retains the original layer names for checkpoint compatibility.
-- Do not commit private datasets, virtual environments, or generated evaluation artifacts.
-- For reproducible comparisons, keep the same class-folder structure and preprocessing settings.
+For member responsibilities and the required study topics, see [TASKS.md](TASKS.md).
