@@ -1,4 +1,4 @@
-"""Dataset transforms and reproducible train/validation/test loaders."""
+"Dataset transforms and reproducible train/validation/test loaders."""
 from pathlib import Path
 import pandas as pd
 import torch
@@ -11,12 +11,12 @@ from .config import CONFIG
 def build_transforms(image_size: int = CONFIG.image_size):
     train_transform = transforms.Compose([
         transforms.Resize((image_size, image_size)),
-        transforms.RandomRotation(15),
-        transforms.RandomAffine(degrees=0, translate=(0.1, 0.1)),
-        transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.2),
+        # Keep augmentations mild so traffic signs remain recognizable.
+        transforms.RandomAffine(degrees=8, translate=(0.05, 0.05)),
+        transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.1),
         transforms.ToTensor(),
         transforms.Normalize(mean=[0.5] * 3, std=[0.5] * 3),
-        transforms.RandomErasing(p=0.5, scale=(0.02, 0.15)),
+        transforms.RandomErasing(p=0.25, scale=(0.02, 0.08)),
     ])
     evaluation_transform = transforms.Compose([
         transforms.Resize((image_size, image_size)),
